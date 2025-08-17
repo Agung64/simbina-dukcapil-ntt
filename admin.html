@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor Admin SIMBINA-DUKCAPIL NTT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; margin: auto; height: 45vh; width: 100%; }
+        thead { position: sticky; top: 0; z-index: 10; }
+        .modal { transition: opacity 0.25s ease; }
+        .modal-content { transition: transform 0.25s ease; }
+        .loader { border-top-color: #3498db; -webkit-animation: spinner 1.5s linear infinite; animation: spinner 1.5s linear infinite; }
+        @-webkit-keyframes spinner { 0% { -webkit-transform: rotate(0deg); } 100% { -webkit-transform: rotate(360deg); } }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Login Section (Visible by default) -->
+    <div id="login-section" class="flex items-center justify-center h-screen">
+        <div class="w-full max-w-md bg-white rounded-lg shadow-md p-8">
+            <div class="flex flex-col items-center mb-6">
+                <svg class="h-12 w-12 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                <h1 class="text-2xl font-bold text-gray-800 mt-2">Login Panel Admin</h1>
+                <p class="text-gray-500">SIMBINA-DUKCAPIL NTT</p>
+            </div>
+            <form id="loginForm">
+                <div class="mb-4"><label for="email" class="block text-gray-700 text-sm font-bold mb-2">Alamat Email</label><input type="email" id="email" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700" required></div>
+                <div class="mb-6"><label for="password" class="block text-gray-700 text-sm font-bold mb-2">Password</label><div class="relative"><input type="password" id="password" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700" required><div class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer" id="togglePassword"><svg id="eye-icon-open" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg><svg id="eye-icon-closed" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .946-3.118 3.544-5.474 6.834-6.166M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.5 4.5l15 15" /></svg></div></div></div>
+                <div id="errorMessage" class="text-red-500 text-sm mb-4 text-center hidden"></div>
+                <button type="submit" id="loginButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content (Hidden by default) -->
+    <div id="dashboard-content" class="hidden bg-gray-50 text-gray-800">
+        <header class="bg-white shadow-md sticky top-0 z-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8"><div class="flex items-center justify-between h-16"><div class="flex items-center"><div class="flex-shrink-0"><svg class="h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21M3 3h18M3 7.5h18M3 12h18m-4.5 4.5h.75m-.75 3h.75M12 3v3.75" /></svg></div><div class="ml-4"><h1 class="text-xl font-bold text-gray-900">ADMIN SINERGI DUKCAPIL</h1><p class="text-sm font-medium text-blue-600">Platform SIMBINA-DUKCAPIL</p></div></div><div class="text-right flex items-center"><div class="mr-4"><p id="current-date" class="text-sm text-gray-500 font-medium"></p><p id="user-email" class="text-xs text-gray-400">Mode: Administrator</p></div><button id="logoutButton" class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-md text-sm">Logout</button></div></div></div>
+        </header>
+        <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+            <div class="mb-8 bg-blue-800 text-white rounded-lg p-6 shadow-lg"><h2 class="text-2xl font-bold">Panel Kontrol Administrator</h2><p class="mt-2 text-blue-100">Gunakan panel ini untuk menambah atau memperbarui data kinerja. Perubahan akan langsung terlihat di dasbor publik.</p></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500"><h3 class="text-sm font-medium text-gray-500">Rata-rata Waktu Layanan</h3><p id="avg-layanan" class="mt-2 text-3xl font-bold text-gray-900">0 Hari</p></div><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-500"><h3 class="text-sm font-medium text-gray-500">Total Keluhan Publik</h3><p id="total-keluhan" class="mt-2 text-3xl font-bold text-gray-900">0</p></div><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500"><h3 class="text-sm font-medium text-gray-500">Cakupan KTP-el Rata-rata</h3><p id="avg-ktp" class="mt-2 text-3xl font-bold text-gray-900">0%</p></div><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-500"><h3 class="text-sm font-medium text-gray-500">Cakupan KIA Rata-rata</h3><p id="avg-kia" class="mt-2 text-3xl font-bold text-gray-900">0%</p></div></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8"><div class="bg-white p-6 rounded-lg shadow-md"><h3 class="text-lg font-semibold text-gray-800 mb-4">Waktu Penyelesaian Layanan (Hari)</h3><div class="chart-container"><canvas id="waktuLayananChart"></canvas></div></div><div class="bg-white p-6 rounded-lg shadow-md"><h3 class="text-lg font-semibold text-gray-800 mb-4">Jumlah Keluhan Publik</h3><div class="chart-container"><canvas id="keluhanChart"></canvas></div></div></div>
+            <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold text-gray-800">Tabel Kinerja (Mode Edit)</h3><button id="btnTambahData" onclick="openAddModal()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed">+ Tambah Data Baru</button></div><table class="w-full text-sm text-left text-gray-500"><thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(0)">Kabupaten/Kota &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(1)">Waktu Layanan &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(2)">Keluhan &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(3)">KTP-el (%) &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(4)">KIA (%) &#x2195;</th><th scope="col" class="px-6 py-3">Status</th><th scope="col" class="px-6 py-3">Aksi</th></tr></thead><tbody id="kinerjaTableBody"><tr id="loadingState"><td colspan="7" class="text-center p-8"><div class="flex justify-center items-center"><div class="loader ease-linear rounded-full border-8 border-t-8 border-gray-200 h-24 w-24"></div><p class="ml-4 text-gray-500">Memuat data dari database...</p></div></td></tr></tbody></table></div>
+        </main>
+    </div>
+    <div id="editModal" class="modal pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center opacity-0"><div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50" onclick="closeModal()"></div><div class="modal-content bg-white w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50 overflow-y-auto transform -translate-y-full"><div class="p-4"><div class="flex justify-between items-center pb-2 border-b"><p id="modalTitle" class="text-xl font-bold">Ubah Data</p><div class="modal-close cursor-pointer z-50" onclick="closeModal()"><svg class="fill-current text-black" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><path d="M14.53 4.53l-1.06-1.06L9 7.94 4.53 3.47 3.47 4.53 7.94 9l-4.47 4.47 1.06 1.06L9 10.06l4.47 4.47 1.06-1.06L10.06 9z"></path></svg></div></div><form id="editForm" class="pt-4"><input type="hidden" id="editDocId"><div class="mb-3"><label for="editNama" class="block text-gray-700 text-sm font-bold mb-1">Nama Kabupaten/Kota</label><select id="editNama" class="shadow-sm appearance-none border rounded w-full py-1.5 px-2 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-200" required></select></div><div class="mb-3"><label for="editWaktu" class="block text-gray-700 text-sm font-bold mb-1">Waktu Layanan (Hari)</label><input type="number" step="0.1" id="editWaktu" class="shadow-sm appearance-none border rounded w-full py-1.5 px-2 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500"></div><div class="mb-3"><label for="editKeluhan" class="block text-gray-700 text-sm font-bold mb-1">Jumlah Keluhan</label><input type="number" id="editKeluhan" class="shadow-sm appearance-none border rounded w-full py-1.5 px-2 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500"></div><div class="mb-3"><label for="editKtp" class="block text-gray-700 text-sm font-bold mb-1">Cakupan KTP-el (%)</label><input type="number" step="0.1" id="editKtp" class="shadow-sm appearance-none border rounded w-full py-1.5 px-2 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500"></div><div class="mb-3"><label for="editKia" class="block text-gray-700 text-sm font-bold mb-1">Cakupan KIA (%)</label><input type="number" step="0.1" id="editKia" class="shadow-sm appearance-none border rounded w-full py-1.5 px-2 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500"></div><div class="flex items-center justify-end pt-3"><button type="button" onclick="closeModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-1.5 px-3 rounded mr-2">Batal</button><button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-1.5 px-3 rounded">Simpan</button></div></form></div></div></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyBRk3XXkh0bA4xg2-04PvBmCnvA6pzOP5Q",
+          authDomain: "simbina-dukcapil-ntt-5b285.firebaseapp.com",
+          projectId: "simbina-dukcapil-ntt-5b285",
+          storageBucket: "simbina-dukcapil-ntt-5b285.firebasestorage.app",
+          messagingSenderId: "804713579180",
+          appId: "1:804713579180:web:b48303e2a3b23b8bf41509"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- PAGE ELEMENTS ---
+        const loginSection = document.getElementById('login-section');
+        const dashboardContent = document.getElementById('dashboard-content');
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const loginButton = document.getElementById('loginButton');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const togglePassword = document.getElementById('togglePassword');
+        const eyeIconOpen = document.getElementById('eye-icon-open');
+        const eyeIconClosed = document.getElementById('eye-icon-closed');
+
+        let kinerjaData = [];
+        const DAFTAR_WILAYAH_NTT = ["Kota Kupang", "Kab. Kupang", "Kab. Timor Tengah Selatan", "Kab. Timor Tengah Utara", "Kab. Belu", "Kab. Malaka", "Kab. Alor", "Kab. Lembata", "Kab. Flores Timur", "Kab. Sikka", "Kab. Ende", "Kab. Ngada", "Kab. Nagekeo", "Kab. Manggarai", "Kab. Manggarai Timur", "Kab. Manggarai Barat", "Kab. Sumba Timur", "Kab. Sumba Tengah", "Kab. Sumba Barat", "Kab. Sumba Barat Daya", "Kab. Sabu Raijua", "Kab. Rote Ndao"];
+
+        // --- AUTHENTICATION LOGIC ---
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in.
+                loginSection.style.display = 'none';
+                dashboardContent.classList.remove('hidden');
+                document.getElementById('user-email').innerText = user.email;
+                initializeDashboard();
+            } else {
+                // User is signed out.
+                loginSection.style.display = 'flex';
+                dashboardContent.classList.add('hidden');
+            }
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = emailInput.value;
+            const password = passwordInput.value;
+            loginButton.disabled = true;
+            loginButton.innerText = 'Memproses...';
+            errorMessage.classList.add('hidden');
+
+            signInWithEmailAndPassword(auth, email, password)
+                .catch((error) => {
+                    errorMessage.innerText = 'Email atau password salah. Silakan coba lagi.';
+                    errorMessage.classList.remove('hidden');
+                    loginButton.disabled = false;
+                    loginButton.innerText = 'Masuk';
+                });
+        });
+
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            eyeIconOpen.classList.toggle('hidden');
+            eyeIconClosed.classList.toggle('hidden');
+        });
+
+        function initializeDashboard() {
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            const kinerjaCollection = collection(db, "kinerja_ntt");
+            onSnapshot(kinerjaCollection, (querySnapshot) => {
+                document.getElementById('loadingState').style.display = 'none';
+                kinerjaData = [];
+                querySnapshot.forEach((doc) => {
+                    kinerjaData.push({ id: doc.id, ...doc.data() });
+                });
+                refreshDashboard();
+            }, (error) => {
+                console.error("Error getting documents: ", error);
+                document.getElementById('loadingState').innerHTML = '<td colspan="7" class="text-center p-8 text-red-500">Gagal memuat data.</td>';
+            });
+
+            document.getElementById('editForm').addEventListener('submit', (e) => { e.preventDefault(); saveChanges(); });
+            
+            document.getElementById('logoutButton').addEventListener('click', () => {
+                signOut(auth).then(() => {
+                    // Clear the form fields and reset button after successful logout
+                    emailInput.value = '';
+                    passwordInput.value = '';
+                    loginButton.disabled = false;
+                    loginButton.innerText = 'Masuk';
+                }).catch((error) => console.error('Logout Error:', error));
+            });
+        }
+        
+        // --- All other dashboard functions (refreshDashboard, getStatus, populateKPIs, etc.) remain the same ---
+        function refreshDashboard() { if (kinerjaData.length > 0) { populateKPIs(); populateTable(); renderCharts(); } checkAddButtonStatus(); }
+        function getStatus(data) { let s = 0; if ((data.waktu || 0) <= 3) s += 3; else if ((data.waktu || 0) <= 5) s += 2; else s += 1; if ((data.keluhan || 0) <= 5) s += 3; else if ((data.keluhan || 0) <= 15) s += 2; else s += 1; if ((data.ktp || 0) >= 98) s += 3; else if ((data.ktp || 0) >= 95) s += 2; else s += 1; if ((data.kia || 0) >= 50) s += 3; else if ((data.kia || 0) >= 40) s += 2; else s += 1; if (s >= 10) return { text: 'Baik', color: 'bg-green-100 text-green-800' }; if (s >= 7) return { text: 'Cukup', color: 'bg-yellow-100 text-yellow-800' }; return { text: 'Perlu Perhatian', color: 'bg-red-100 text-red-800' }; }
+        function populateKPIs() { const tW = kinerjaData.reduce((s, i) => s + (i.waktu || 0), 0), tK = kinerjaData.reduce((s, i) => s + (i.keluhan || 0), 0), tKP = kinerjaData.reduce((s, i) => s + (i.ktp || 0), 0), tKA = kinerjaData.reduce((s, i) => s + (i.kia || 0), 0), c = kinerjaData.length; document.getElementById('avg-layanan').textContent = `${(tW / c).toFixed(1)} Hari`; document.getElementById('total-keluhan').textContent = tK; document.getElementById('avg-ktp').textContent = `${(tKP / c).toFixed(1)}%`; document.getElementById('avg-kia').textContent = `${(tKA / c).toFixed(1)}%`; }
+        let currentSort = { column: 0, direction: 'asc' };
+        function populateTable() { const tableBody = document.getElementById('kinerjaTableBody'); tableBody.innerHTML = ''; const sortedData = [...kinerjaData].sort((a, b) => { const key = Object.keys(a)[currentSort.column === 0 ? 2 : currentSort.column + 2]; let vA = a[key], vB = b[key]; if (typeof vA === 'string') { vA = vA.toLowerCase(); vB = vB.toLowerCase(); } if (vA < vB) return currentSort.direction === 'asc' ? -1 : 1; if (vA > vB) return currentSort.direction === 'asc' ? 1 : -1; return 0; }); sortedData.forEach((data) => { const status = getStatus(data); const row = `<tr class="bg-white border-b hover:bg-gray-50"><th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">${data.nama || 'N/A'}</th><td class="px-6 py-4">${(data.waktu || 0).toFixed(1)}</td><td class="px-6 py-4">${data.keluhan || 0}</td><td class="px-6 py-4">${(data.ktp || 0).toFixed(1)}</td><td class="px-6 py-4">${(data.kia || 0).toFixed(1)}</td><td class="px-6 py-4"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${status.color}">${status.text}</span></td><td class="px-6 py-4"><button onclick="openEditModal('${data.id}')" class="font-medium text-blue-600 hover:underline">Ubah Data</button></td></tr>`; tableBody.innerHTML += row; }); }
+        window.sortTable = function(col) { if (currentSort.column === col) { currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc'; } else { currentSort.column = col; currentSort.direction = 'asc'; } populateTable(); }
+        const modal = document.getElementById('editModal'); const modalContent = document.querySelector('.modal-content'); const selectNama = document.getElementById('editNama');
+        function checkAddButtonStatus() { const existingNames = kinerjaData.map(d => d.nama); const availableNames = DAFTAR_WILAYAH_NTT.filter(nama => !existingNames.includes(nama)); document.getElementById('btnTambahData').disabled = availableNames.length === 0; }
+        window.openAddModal = function() { document.getElementById('editForm').reset(); document.getElementById('editDocId').value = ''; document.getElementById('modalTitle').innerText = 'Tambah Data Baru'; const existingNames = kinerjaData.map(d => d.nama); const availableNames = DAFTAR_WILAYAH_NTT.filter(nama => !existingNames.includes(nama)); selectNama.innerHTML = ''; availableNames.forEach(nama => { const option = document.createElement('option'); option.value = nama; option.textContent = nama; selectNama.appendChild(option); }); selectNama.disabled = false; modal.classList.remove('pointer-events-none', 'opacity-0'); modalContent.classList.remove('-translate-y-full'); }
+        window.openEditModal = function(docId) { const data = kinerjaData.find(d => d.id === docId); document.getElementById('modalTitle').innerText = `Ubah Data - ${data.nama}`; document.getElementById('editDocId').value = docId; selectNama.innerHTML = `<option value="${data.nama}">${data.nama}</option>`; selectNama.disabled = true; document.getElementById('editWaktu').value = data.waktu; document.getElementById('editKeluhan').value = data.keluhan; document.getElementById('editKtp').value = data.ktp; document.getElementById('editKia').value = data.kia; modal.classList.remove('pointer-events-none', 'opacity-0'); modalContent.classList.remove('-translate-y-full'); }
+        window.closeModal = function() { modalContent.classList.add('-translate-y-full'); modal.classList.add('pointer-events-none', 'opacity-0'); }
+        async function saveChanges() { const docId = document.getElementById('editDocId').value; const dataToSave = { nama: selectNama.value, waktu: parseFloat(document.getElementById('editWaktu').value) || 0, keluhan: parseInt(document.getElementById('editKeluhan').value) || 0, ktp: parseFloat(document.getElementById('editKtp').value) || 0, kia: parseFloat(document.getElementById('editKia').value) || 0, }; try { if (docId) { const docRef = doc(db, "kinerja_ntt", docId); await setDoc(docRef, dataToSave, { merge: true }); } else { await addDoc(collection(db, "kinerja_ntt"), dataToSave); } closeModal(); } catch (error) { console.error("Error saving document: ", error); alert("Gagal menyimpan data."); } }
+        let waktuLayananChartInstance = null, keluhanChartInstance = null;
+        function renderCharts() { const labels = kinerjaData.map(d => (d.nama || 'N/A').replace("Kab. ", "").replace("Kota ", "")); const ctx1 = document.getElementById('waktuLayananChart').getContext('2d'); if (waktuLayananChartInstance) waktuLayananChartInstance.destroy(); waktuLayananChartInstance = new Chart(ctx1, { type: 'bar', data: { labels: labels, datasets: [{ label: 'Hari', data: kinerjaData.map(d => d.waktu || 0), backgroundColor: kinerjaData.map(d => (d.waktu || 0) > 5 ? 'rgba(239, 68, 68, 0.6)' : (d.waktu || 0) > 3 ? 'rgba(245, 158, 11, 0.6)' : 'rgba(34, 197, 94, 0.6)'), borderColor: kinerjaData.map(d => (d.waktu || 0) > 5 ? 'rgba(239, 68, 68, 1)' : (d.waktu || 0) > 3 ? 'rgba(245, 158, 11, 1)' : 'rgba(34, 197, 94, 1)'), borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Rata-rata Hari' } }, x: { ticks: { autoSkip: false, maxRotation: 90, minRotation: 45 } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `Waktu: ${(c.raw || 0).toFixed(1)} hari` } } } } }); const ctx2 = document.getElementById('keluhanChart').getContext('2d'); if (keluhanChartInstance) keluhanChartInstance.destroy(); keluhanChartInstance = new Chart(ctx2, { type: 'bar', data: { labels: labels, datasets: [{ label: 'Jumlah Keluhan', data: kinerjaData.map(d => d.keluhan || 0), backgroundColor: 'rgba(59, 130, 246, 0.6)', borderColor: 'rgba(59, 130, 246, 1)', borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Jumlah' } }, x: { ticks: { autoSkip: false, maxRotation: 90, minRotation: 45 } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `Keluhan: ${c.raw || 0}` } } } } }); }
+    </script>
+</body>
+</html>

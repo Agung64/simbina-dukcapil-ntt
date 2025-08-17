@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor Publik SIMBINA-DUKCAPIL NTT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; margin: auto; height: 45vh; width: 100%; }
+        thead { position: sticky; top: 0; z-index: 10; }
+        .loader { border-top-color: #3498db; -webkit-animation: spinner 1.5s linear infinite; animation: spinner 1.5s linear infinite; }
+        @-webkit-keyframes spinner { 0% { -webkit-transform: rotate(0deg); } 100% { -webkit-transform: rotate(360deg); } }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8"><div class="flex items-center justify-between h-16"><div class="flex items-center"><div class="flex-shrink-0"><svg class="h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21M3 3h18M3 7.5h18M3 12h18m-4.5 4.5h.75m-.75 3h.75M12 3v3.75" /></svg></div><div class="ml-4"><h1 class="text-xl font-bold text-gray-900">SINERGI DUKCAPIL NTT</h1><p class="text-sm font-medium text-blue-600">Platform SIMBINA-DUKCAPIL</p></div></div><div class="text-right"><p id="current-date" class="text-sm text-gray-500 font-medium"></p><p class="text-xs text-gray-400">Periode Laporan: Agustus 2025</p></div></div></div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="mb-8 bg-blue-600 text-white rounded-lg p-6 shadow-lg"><h2 class="text-2xl font-bold">Dasbor Kinerja Administrasi Kependudukan</h2><p class="mt-2 text-blue-100">Platform ini menyediakan analisis kinerja 22 Kabupaten/Kota di Provinsi Nusa Tenggara Timur.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500"><h3 class="text-sm font-medium text-gray-500">Rata-rata Waktu Layanan</h3><p id="avg-layanan" class="mt-2 text-3xl font-bold text-gray-900">0 Hari</p></div><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-500"><h3 class="text-sm font-medium text-gray-500">Total Keluhan Publik</h3><p id="total-keluhan" class="mt-2 text-3xl font-bold text-gray-900">0</p></div><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500"><h3 class="text-sm font-medium text-gray-500">Cakupan KTP-el Rata-rata</h3><p id="avg-ktp" class="mt-2 text-3xl font-bold text-gray-900">0%</p></div><div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-500"><h3 class="text-sm font-medium text-gray-500">Cakupan KIA Rata-rata</h3><p id="avg-kia" class="mt-2 text-3xl font-bold text-gray-900">0%</p></div></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8"><div class="bg-white p-6 rounded-lg shadow-md"><h3 class="text-lg font-semibold text-gray-800 mb-4">Waktu Penyelesaian Layanan (Hari)</h3><div class="chart-container"><canvas id="waktuLayananChart"></canvas></div></div><div class="bg-white p-6 rounded-lg shadow-md"><h3 class="text-lg font-semibold text-gray-800 mb-4">Jumlah Keluhan Publik</h3><div class="chart-container"><canvas id="keluhanChart"></canvas></div></div></div>
+        <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto"><h3 class="text-xl font-semibold text-gray-800 mb-4">Tabel Kinerja Detail Kabupaten/Kota</h3><table class="w-full text-sm text-left text-gray-500"><thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(0)">Kabupaten/Kota &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(1)">Waktu Layanan &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(2)">Keluhan &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(3)">KTP-el (%) &#x2195;</th><th scope="col" class="px-6 py-3 cursor-pointer" onclick="sortTable(4)">KIA (%) &#x2195;</th><th scope="col" class="px-6 py-3">Status Kinerja</th></tr></thead><tbody id="kinerjaTableBody"><tr id="loadingState"><td colspan="6" class="text-center p-8"><div class="flex justify-center items-center"><div class="loader ease-linear rounded-full border-8 border-t-8 border-gray-200 h-24 w-24"></div><p class="ml-4 text-gray-500">Memuat data terbaru...</p></div></td></tr></tbody></table></div>
+    </main>
+    <footer class="bg-white mt-8 py-4 border-t"><div class="container mx-auto px-4 text-center text-gray-500 text-sm"><p>&copy; 2025 Pemerintah Provinsi Nusa Tenggara Timur.</p></div></footer>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // --- KONFIGURASI FIREBASE ---
+        // TODO: Ganti dengan konfigurasi proyek Firebase Anda
+        const firebaseConfig = {
+  apiKey: "AIzaSyBRk3XXkh0bA4xg2-04PvBmCnvA6pzOP5Q",
+  authDomain: "simbina-dukcapil-ntt-5b285.firebaseapp.com",
+  projectId: "simbina-dukcapil-ntt-5b285",
+  storageBucket: "simbina-dukcapil-ntt-5b285.firebasestorage.app",
+  messagingSenderId: "804713579180",
+  appId: "1:804713579180:web:b48303e2a3b23b8bf41509"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let kinerjaData = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            const kinerjaCollection = collection(db, "kinerja_ntt");
+            onSnapshot(kinerjaCollection, (querySnapshot) => {
+                document.getElementById('loadingState').style.display = 'none';
+                kinerjaData = [];
+                querySnapshot.forEach((doc) => {
+                    kinerjaData.push({ id: doc.id, ...doc.data() });
+                });
+                refreshDashboard();
+            }, (error) => {
+                console.error("Error getting documents: ", error);
+                document.getElementById('loadingState').innerHTML = '<td colspan="6" class="text-center p-8 text-red-500">Gagal memuat data. Periksa koneksi atau konfigurasi Firebase.</td>';
+            });
+        });
+
+        function refreshDashboard() {
+            if (kinerjaData.length > 0) {
+                populateKPIs();
+                populateTable();
+                renderCharts();
+            }
+        }
+
+        function getStatus(data) {
+            let score = 0;
+            if (data.waktu <= 3) score += 3; else if (data.waktu <= 5) score += 2; else score += 1;
+            if (data.keluhan <= 5) score += 3; else if (data.keluhan <= 15) score += 2; else score += 1;
+            if (data.ktp >= 98) score += 3; else if (data.ktp >= 95) score += 2; else score += 1;
+            if (data.kia >= 50) score += 3; else if (data.kia >= 40) score += 2; else score += 1;
+            if (score >= 10) return { text: 'Baik', color: 'bg-green-100 text-green-800' };
+            if (score >= 7) return { text: 'Cukup', color: 'bg-yellow-100 text-yellow-800' };
+            return { text: 'Perlu Perhatian', color: 'bg-red-100 text-red-800' };
+        }
+
+        function populateKPIs() {
+            const totalWaktu = kinerjaData.reduce((s, i) => s + (i.waktu || 0), 0);
+            const totalKeluhan = kinerjaData.reduce((s, i) => s + (i.keluhan || 0), 0);
+            const totalKTP = kinerjaData.reduce((s, i) => s + (i.ktp || 0), 0);
+            const totalKIA = kinerjaData.reduce((s, i) => s + (i.kia || 0), 0);
+            const count = kinerjaData.length;
+            document.getElementById('avg-layanan').textContent = `${(totalWaktu / count).toFixed(1)} Hari`;
+            document.getElementById('total-keluhan').textContent = totalKeluhan;
+            document.getElementById('avg-ktp').textContent = `${(totalKTP / count).toFixed(1)}%`;
+            document.getElementById('avg-kia').textContent = `${(totalKIA / count).toFixed(1)}%`;
+        }
+        
+        let currentSort = { column: 0, direction: 'asc' };
+        function populateTable() {
+            const tableBody = document.getElementById('kinerjaTableBody');
+            tableBody.innerHTML = '';
+            const sortedData = [...kinerjaData].sort((a, b) => {
+                const key = Object.keys(a)[currentSort.column + 1];
+                let valA = a[key], valB = b[key];
+                if (typeof valA === 'string') { valA = valA.toLowerCase(); valB = valB.toLowerCase(); }
+                if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
+                if (valA > valB) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+            sortedData.forEach(data => {
+                const status = getStatus(data);
+                const row = `
+                    <tr class="bg-white border-b hover:bg-gray-50">
+                        <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">${data.nama || 'N/A'}</th>
+                        <td class="px-6 py-4">${(data.waktu || 0).toFixed(1)}</td>
+                        <td class="px-6 py-4">${data.keluhan || 0}</td>
+                        <td class="px-6 py-4">${(data.ktp || 0).toFixed(1)}</td>
+                        <td class="px-6 py-4">${(data.kia || 0).toFixed(1)}</td>
+                        <td class="px-6 py-4"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${status.color}">${status.text}</span></td>
+                    </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        window.sortTable = function(col) {
+            if (currentSort.column === col) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = col;
+                currentSort.direction = 'asc';
+            }
+            populateTable();
+        }
+        
+        let waktuLayananChartInstance = null;
+        let keluhanChartInstance = null;
+        function renderCharts() {
+            const labels = kinerjaData.map(d => (d.nama || 'N/A').replace("Kab. ", "").replace("Kota ", ""));
+            
+            const waktuLayananCtx = document.getElementById('waktuLayananChart').getContext('2d');
+            if (waktuLayananChartInstance) {
+                waktuLayananChartInstance.destroy();
+            }
+            waktuLayananChartInstance = new Chart(waktuLayananCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Hari',
+                        data: kinerjaData.map(d => d.waktu || 0),
+                        backgroundColor: kinerjaData.map(d => (d.waktu || 0) > 5 ? 'rgba(239, 68, 68, 0.6)' : (d.waktu || 0) > 3 ? 'rgba(245, 158, 11, 0.6)' : 'rgba(34, 197, 94, 0.6)'),
+                        borderColor: kinerjaData.map(d => (d.waktu || 0) > 5 ? 'rgba(239, 68, 68, 1)' : (d.waktu || 0) > 3 ? 'rgba(245, 158, 11, 1)' : 'rgba(34, 197, 94, 1)'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Rata-rata Hari' } },
+                        x: { ticks: { autoSkip: false, maxRotation: 90, minRotation: 45 } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (c) => `Waktu: ${(c.raw || 0).toFixed(1)} hari` } }
+                    }
+                }
+            });
+
+            const keluhanCtx = document.getElementById('keluhanChart').getContext('2d');
+            if (keluhanChartInstance) {
+                keluhanChartInstance.destroy();
+            }
+            keluhanChartInstance = new Chart(keluhanCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Keluhan',
+                        data: kinerjaData.map(d => d.keluhan || 0),
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Jumlah' } },
+                        x: { ticks: { autoSkip: false, maxRotation: 90, minRotation: 45 } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (c) => `Keluhan: ${c.raw || 0}` } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
